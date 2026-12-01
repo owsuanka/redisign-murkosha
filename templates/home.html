@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import card with context %}
+{% block body %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="mini-mark" aria-hidden="true">♥</span> Приют для кошек и котят</p>
+      <h1>У каждой кошки<br>может быть <em>дом.</em></h1>
+      <p class="lead">Познакомьтесь с подопечными «Муркоши», выберите питомца и узнайте, как забрать его в семью.</p>
+      <div class="actions"><a class="button" href="{{ catalog_path }}">Выбрать кошку</a><a class="button button-outline" href="{{ adopt }}">Как взять котика</a></div>
+    </div>
+    <figure class="hero-image">
+      <img src="{{ url_for('static', filename='images/ginger.webp') }}" width="768" height="512" alt="Рыжий кот с янтарными глазами на светлом пледе" fetchpriority="high">
+      <figcaption><span class="hero-heart" aria-hidden="true">♥</span><div><strong>Персик</strong><span>Из демонстрационного каталога</span></div></figcaption>
+    </figure>
+  </div>
+</section>
+<section class="quick wrap" aria-label="Популярные разделы">
+  <a href="/kotyata"><span class="quick-icon" aria-hidden="true">✦</span><span><strong>Котята</strong><small>Питомцы младше года</small></span></a>
+  <a href="{{ adopt }}"><span class="quick-icon guide-icon" aria-hidden="true">⌂</span><span><strong>Условия пристройства</strong><small>От знакомства до переезда</small></span></a>
+  <a href="{{ help_path }}"><span class="quick-icon help-icon" aria-hidden="true">♡</span><span><strong>Как помочь</strong><small>Пожертвования, вещи и время</small></span></a>
+</section>
+<section class="wrap section" aria-labelledby="waiting">
+  <div class="section-head"><div><p class="eyebrow">Питомцы приюта</p><h2 id="waiting">Они ждут семью</h2></div><a class="button button-outline" href="{{ catalog_path }}">Все питомцы</a></div>
+  {% if cats %}<div class="cat-grid grid grid-cols-2 gap-[10px] min-[586px]:gap-[18px] min-[801px]:grid-cols-4">{% for cat in cats %}{{ card(cat) }}{% endfor %}</div>
+  {% else %}<p>Сейчас здесь нет опубликованных карточек.</p>{% endif %}
+</section>
+<section class="section adoption-section"><div class="wrap">
+  <div class="section-head"><div><p class="eyebrow">От выбора до дома</p><h2>Как взять кошку</h2></div><a class="button button-paper" href="{{ adopt }}">Читать условия</a></div>
+  <ol class="steps"><li><strong>Выберите питомца</strong><p>Откройте каталог и сравните характер, возраст и особенности ухода.</p></li><li><strong>Договоритесь о встрече</strong><p>Оставьте заявку в карточке. Сотрудник свяжется с вами для знакомства.</p></li><li><strong>Подготовьте дом</strong><p>Обсудите условия с приютом и узнайте, как помочь кошке освоиться.</p></li></ol>
+</div></section>
+{% endblock %}
+

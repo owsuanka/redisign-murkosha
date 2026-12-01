@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логическая схема базы данных</title>
+<style>
+  :root { color-scheme: light; background: #fffdf6; color: #192947; font: 16px/1.6 system-ui, sans-serif; }
+  body { max-width: 1000px; margin: 3rem auto; padding: 0 1.2rem; }
+  a { color: #203862; }
+  h1, h2, h3 { line-height: 1.2; }
+  h1 { font-size: 2rem; }
+  pre, table { max-width: 100%; }
+  pre { background: #e7effe; padding: 1rem; border-radius: .75rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .55rem .7rem; border-bottom: 1px solid #d6def5; text-align: left; vertical-align: top; }
+  thead { background: #e7effe; }
+  p, td { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Логическая схема базы данных</h1>
+<p>Направление в таблице указывает от родительской сущности к связанной. 1 обозначает обязательную связь, 0…1 — необязательную, 0…N — любое число записей.</p>
+<table>
+<thead><tr><th>Таблица</th><th>Кратность</th><th>Связанная таблица</th><th>Назначение связи</th></tr></thead>
+<tbody><tr><td><code>roles</code></td><td>1 → 0…N</td><td><code>users</code></td><td>роль</td></tr>
+<tr><td><code>cat_statuses</code></td><td>1 → 0…N</td><td><code>cats</code></td><td>текущий статус</td></tr>
+<tr><td><code>publication_statuses</code></td><td>1 → 0…N</td><td><code>cats</code></td><td>видимость</td></tr>
+<tr><td><code>cats</code></td><td>1 → 0…N</td><td><code>cat_photos</code></td><td>галерея</td></tr>
+<tr><td><code>files</code></td><td>1 → 0…N</td><td><code>cat_photos</code></td><td>изображение</td></tr>
+<tr><td><code>cats</code></td><td>1 → 0…N</td><td><code>cat_status_history</code></td><td>изменения</td></tr>
+<tr><td><code>users</code></td><td>1 → 0…N</td><td><code>cat_status_history</code></td><td>изменил</td></tr>
+<tr><td><code>cat_statuses</code></td><td>0…1 → 0…N</td><td><code>cat_status_history</code></td><td>прежний статус</td></tr>
+<tr><td><code>cat_statuses</code></td><td>1 → 0…N</td><td><code>cat_status_history</code></td><td>новый статус</td></tr>
+<tr><td><code>cats</code></td><td>0…1 → 0…N</td><td><code>requests</code></td><td>кошка для знакомства</td></tr>
+<tr><td><code>request_types</code></td><td>1 → 0…N</td><td><code>requests</code></td><td>вид обращения</td></tr>
+<tr><td><code>request_statuses</code></td><td>1 → 0…N</td><td><code>requests</code></td><td>текущий статус</td></tr>
+<tr><td><code>requests</code></td><td>1 → 0…N</td><td><code>request_status_history</code></td><td>изменения</td></tr>
+<tr><td><code>users</code></td><td>1 → 0…N</td><td><code>request_status_history</code></td><td>изменил</td></tr>
+<tr><td><code>request_statuses</code></td><td>1 → 0…N</td><td><code>request_status_history</code></td><td>прежний статус</td></tr>
+<tr><td><code>request_statuses</code></td><td>1 → 0…N</td><td><code>request_status_history</code></td><td>новый статус</td></tr>
+<tr><td><code>categories</code></td><td>0…1 → 0…N</td><td><code>categories</code></td><td>родитель</td></tr>
+<tr><td><code>categories</code></td><td>1 → 0…N</td><td><code>materials</code></td><td>рубрика</td></tr>
+<tr><td><code>cats</code></td><td>0…1 → 0…N</td><td><code>materials</code></td><td>герой истории</td></tr>
+<tr><td><code>publication_statuses</code></td><td>1 → 0…N</td><td><code>materials</code></td><td>видимость</td></tr>
+<tr><td><code>publication_statuses</code></td><td>1 → 0…N</td><td><code>needs</code></td><td>видимость</td></tr>
+<tr><td><code>materials</code></td><td>1 → 0…N</td><td><code>material_files</code></td><td>вложения</td></tr>
+<tr><td><code>files</code></td><td>1 → 0…N</td><td><code>material_files</code></td><td>файл</td></tr></tbody>
+</table>
+<p>Таблица <code>settings</code> хранит именованные настройки. Она не имеет внешних ключей.</p>
+<p><a href="database.mmd">Исходная ER-диаграмма Mermaid</a></p><p>Первичный ключ каждой таблицы — целочисленный <code>id</code>. Названия ролей, видов обращений, рубрик и статусов хранятся в словарях. Возраст рассчитывается по дате рождения. Пол, дата рождения, уход и совместимость допускают неизвестное значение. В каждой записи неключевые поля описывают её собственный объект. Связи файлов с карточками и материалами вынесены в <code>cat_photos</code> и <code>material_files</code>. Наличие файлов, названия статусов и контакты сотрудника не дублируются в связанных записях. Это даёт 3НФ.</p>
+<p><code>requests.request_key</code> — уникальный идентификатор отправки формы. SQLite обеспечивает уникальность непосредственно при записи. Сохранение статуса и его истории происходит в одной транзакции. При наличии обращений или связанных материалов внешний ключ блокирует физическое удаление карточки. Снятие с публикации сохраняет связи. Время в базе хранится в UTC. Полный состав атрибутов и внешних ключей приведён в <a href="schema.sql">schema.sql</a>.</p>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends 'staff/base.html' %}
+{% block title %}{{ sections[section][0] }} | Панель Муркоши{% endblock %}
+{% block staff_body %}
+<div class="section-head"><h1>{{ sections[section][0] }}</h1>{% if section not in ('requests', 'settings') %}<a class="button" href="{{ url_for('staff.edit', section=section) }}">Добавить запись</a>{% endif %}</div>
+<div class="staff-list">
+{% for row in rows %}
+  <article class="panel staff-item">
+    <div><h2><a href="{{ url_for('staff.edit', section=section, item_id=row.id) }}">{{ setting_labels[row.name] if section == 'settings' else row[sections[section][1]] }}</a></h2>
+    <p class="muted small">
+      {% if section == 'cats' %}№{{ row.id }} · {{ row.status }} · {{ row.visibility }}
+      {% elif section == 'requests' %}{{ row.kind }}{% if row.cat_name %} · {{ row.cat_name }}{% endif %} · {{ row.status }} · {{ row.created_at }}
+      {% elif section in ('materials', 'needs') %}{{ row.visibility }} · {{ row.updated_at }}
+      {% elif section == 'users' %}{{ row.username }} · {{ row.role }} · {{ 'Активна' if row.active else 'Отключена' }}
+      {% else %}{{ row.value }}{% endif %}
+    </p></div>
+    <a class="button button-outline button-small" href="{{ url_for('staff.edit', section=section, item_id=row.id) }}">Открыть</a>
+  </article>
+{% else %}<p class="panel empty">Пока записей нет.</p>{% endfor %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import crumbs with context %}
+{% block title %}{{ page.title }} | Муркоша{% endblock %}
+{% block body %}
+<section class="wrap page">
+  {% if page.path == adopt %}{{ crumbs([('Все питомцы', catalog_path), (page.title, None)]) }}
+  {% elif page.path == '/kak-eto-proiskhodit' %}{{ crumbs([('Помочь приюту', help_path), (page.title, None)]) }}
+  {% elif page.path == '/komanda-murkoshi' %}{{ crumbs([('О приюте', '/o-priyute'), (page.title, None)]) }}
+  {% elif page.path == '/otzyvy' %}{{ crumbs([('Команда', '/komanda-murkoshi'), (page.title, None)]) }}
+  {% elif page.category_id == 1 %}{{ crumbs([(page.title,None)]) }}
+  {% else %}{{ crumbs([(page.category,page.category_path),(page.title,None)]) }}{% endif %}
+  <div class="page-intro"><h1>{{ page.title }}</h1>{% if page.category_id != 1 %}<p class="small muted">{{ page.category }} · <time datetime="{{ page.published_on }}">{{ page.published_on }}</time></p>{% endif %}</div>
+  <article class="prose">
+    {% if page.path == '/faq' %}
+      {% for chunk in page.body.split('\n\n') %}{% set pair = chunk.split('\n',1) %}<details><summary>{{ pair[0] }}</summary>{% if pair|length > 1 %}<p>{{ pair[1] }}</p>{% endif %}</details>{% endfor %}
+    {% else %}<div class="article-text">{{ page.body }}</div>{% endif %}
+    {% if page.path == adopt %}
+      <h2>От знакомства до дома</h2>
+      <ol class="plain-steps"><li><strong>Выберите кошку.</strong> Прочитайте карточку и узнайте о её характере и уходе.</li><li><strong>Оставьте заявку на знакомство.</strong> Сотрудник свяжется с вами, чтобы договориться о встрече или собеседовании.</li><li><strong>Подготовьте дом.</strong> Обсудите безопасность окон, место для лотка, корм и ветеринарный уход.</li><li><strong>Согласуйте передачу.</strong> Сотрудники примут решение по итогам знакомства и подскажут дальнейшие действия.</li></ol>
+      <div class="actions"><a href="{{ catalog_path }}" class="button">Открыть каталог</a><a href="/faq" class="text-link">Частые вопросы</a><a href="{{ adapt_path }}" class="text-link">Первые дни дома</a></div>
+    {% elif page.path == contacts_path %}
+      <dl class="facts"><div><dt>Адрес</dt><dd>{{ settings.address }}</dd></div><div><dt>График</dt><dd>{{ settings.hours }}</dd></div><div><dt>Телефон</dt><dd><a href="tel:{{ settings.phone|replace(' ', '')|replace('(', '')|replace(')', '')|replace('-', '') }}">{{ settings.phone }}</a></dd></div><div><dt>Электронная почта</dt><dd><a href="mailto:{{ settings.email }}">{{ settings.email }}</a></dd></div></dl>
+      <a class="button" href="{{ url_for('inquiry', kind='vopros') }}">Задать вопрос</a>
+    {% elif page.path == '/o-priyute' %}
+      <div class="actions"><a class="button" href="/komanda-murkoshi">Команда</a><a class="text-link" href="/otzyvy">Отзывы</a><a class="text-link" href="{{ contacts_path }}">Контакты</a></div>
+    {% elif page.path == '/otzyvy' %}
+      <a class="text-link" href="https://murkosha.ru/otzyvy">Отзывы на официальном сайте</a>
+    {% elif page.path == '/faq' or page.path == '/kak-eto-proiskhodit' %}
+      <a class="button" href="{{ url_for('inquiry', kind='vopros') }}">Задать вопрос</a>
+    {% elif page.path.startswith(care_path) %}
+      <div class="actions"><a class="text-link" href="{{ care_path }}/soderzhanie-i-ukhod">Материалы об уходе</a><a class="text-link" href="{{ adopt }}">Условия пристройства</a></div>
+    {% endif %}
+    {% if page.path == '/novosti/ocharovashka-smeshinka-doma' %}<p><a class="text-link" href="https://murkosha.ru/novosti/ocharovashka-smeshinka-doma">История на сайте приюта</a></p>{% endif %}
+    {% if linked_cat %}<p><a class="text-link" href="{{ url_for('cat_detail', cat_id=linked_cat.id) }}">Карточка питомца {{ linked_cat.name }}</a></p>{% endif %}
+    {% for file in files %}
+      {% if file.mime.startswith('image/') %}<img class="article-image" src="{{ url_for('media', filename=file.filename) }}" alt="{{ file.label }}" loading="lazy">
+      {% else %}<p><a class="text-link" href="{{ url_for('media', filename=file.filename) }}">{{ file.label }} (PDF)</a></p>{% endif %}
+    {% endfor %}
+  </article>
+</section>
+{% endblock %}
+

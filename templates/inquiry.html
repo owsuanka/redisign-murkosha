@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import crumbs, csrf with context %}
+{% block title %}{{ title }} | Муркоша{% endblock %}
+{% block body %}
+<section class="wrap page">
+  {{ crumbs([(title,None)]) }}
+  <div class="narrow"><h1>{{ title }}</h1>
+  {% if cat %}<p>Питомец <a class="text-link" href="{{ url_for('cat_detail', cat_id=cat.id) }}">{{ cat.name }}</a>, карточка №{{ cat.id }}.</p>{% endif %}
+  {% if errors.cat %}<p class="notice danger" role="alert">{{ errors.cat }}</p><a class="button button-outline" href="{{ catalog_path }}">К каталогу</a>
+  {% else %}
+    <p class="muted">Форма работает на учебном стенде. Используйте демонстрационные контактные данные.</p>
+    <form class="panel form-stack" method="post">
+      {{ csrf() }}<input type="hidden" name="ticket" value="{{ ticket }}">
+      {% for key, label, size in [('name','Ваше имя',100), ('contact','Телефон или электронная почта',160), ('message','Сообщение',3000)] %}
+      <label for="{{ key }}">{{ label }}</label>
+      {% if key == 'message' %}<textarea id="{{ key }}" name="{{ key }}" rows="5" required maxlength="{{ size }}" {% if errors[key] %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}>{{ values[key] }}</textarea>
+      {% else %}<input id="{{ key }}" name="{{ key }}" {% if key == 'name' %}autocomplete="name"{% endif %} value="{{ values[key] }}" required maxlength="{{ size }}" {% if errors[key] %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}>{% endif %}
+      {% if errors[key] %}<span class="field-error" id="{{ key }}-error" role="alert">{{ errors[key] }}</span>{% endif %}
+      {% endfor %}
+      <div class="actions"><button type="submit" class="button">Отправить обращение</button></div>
+    </form>
+  {% endif %}</div>
+</section>
+{% endblock %}
+

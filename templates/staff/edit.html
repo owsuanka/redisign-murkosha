@@ -1,0 +1,70 @@
+{% extends 'staff/base.html' %}
+{% from '_parts.html' import csrf with context %}
+{% block title %}{{ 'Редактирование' if item_id else 'Новая запись' }} | Панель Муркоши{% endblock %}
+{% macro input(key,label,type='text',required=false,default='') %}
+<label for="{{ key }}">{{ label }}</label><input id="{{ key }}" name="{{ key }}" type="{{ type }}" value="{{ values.get(key,default) or '' }}" {% if required %}required{% endif %}>
+{% endmacro %}
+{% macro text(key,label,required=false) %}
+<label for="{{ key }}">{{ label }}</label><textarea id="{{ key }}" name="{{ key }}" rows="5" {% if required %}required{% endif %}>{{ values.get(key) or '' }}</textarea>
+{% endmacro %}
+{% macro select(key,label,choices,default='',blank='') %}
+<label for="{{ key }}">{{ label }}</label><select id="{{ key }}" name="{{ key }}">{% if blank %}<option value="">{{ blank }}</option>{% endif %}
+{% for choice in choices %}{% set value = choice[0] %}{% set description = choice[1] %}<option value="{{ value }}" {% if values.get(key,default)|string == value|string %}selected{% endif %}>{{ description }}</option>{% endfor %}</select>
+{% endmacro %}
+{% macro lookup(key,label,default='',blank='') %}
+{{ select(key,label,options[key],default,blank) }}
+{% endmacro %}
+{% block staff_body %}
+<a class="text-link" href="{{ url_for('staff.panel', section=section) }}">{{ sections[section][0] }}</a>
+<h1>{{ 'Редактирование записи' if item_id else 'Новая запись' }}</h1>
+{% if old.created_at %}<p class="small muted">Создано {{ old.created_at }} · Изменено {{ old.updated_at }} (UTC)</p>{% endif %}
+{% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+{% if section == 'requests' %}<div class="panel entry"><h2>{{ old.name }}</h2><p>Контакт: {{ old.contact }}</p>{% if cat %}<p>Кошка: {{ cat.name }}, №{{ cat.id }}</p>{% endif %}<div class="article-text">{{ old.message }}</div></div>{% endif %}
+<form method="post" class="panel form-stack" {% if section in ('cats','materials') %}enctype="multipart/form-data"{% endif %}>
+  {{ csrf() }}
+  {% if section == 'cats' %}
+    {{ input('name','Кличка',required=true) }}
+    {{ input('birth_date','Ориентировочная дата рождения','date') }}
+    {{ select('sex','Пол',[('Кот','Кот'),('Кошка','Кошка')],blank='Уточняется') }}
+    {{ text('character','Характер') }}{{ text('care','Здоровье и уход') }}
+    {{ select('with_children','Совместимость с детьми',[(1,'Да'),(0,'Нет')],blank='Уточняется') }}
+    {{ select('with_animals','Совместимость с животными',[(1,'Да'),(0,'Нет')],blank='Уточняется') }}
+    {{ lookup('status_id','Статус пристройства',1) }}{{ lookup('publication_id','Публикация',1) }}
+    <label class="check"><input type="checkbox" name="reviewed" value="1"> Сведения о здоровье и уходе проверены для публикации</label>
+  {% elif section == 'materials' %}
+    {{ input('title','Заголовок',required=true) }}{{ input('path','Адрес страницы, например /novosti/primer',required=true) }}
+    {{ lookup('category_id','Рубрика',1) }}{{ lookup('publication_id','Публикация',1) }}
+    {{ lookup('cat_id','Связанная кошка для истории пристройства',blank='Без связи') }}
+    {{ input('published_on','Дата публикации','date',true,today) }}{{ text('body','Текст',true) }}
+  {% elif section == 'requests' %}
+    {{ lookup('status_id','Статус обращения',1) }}{{ text('internal_note','Внутренний комментарий') }}
+  {% elif section == 'needs' %}
+    {{ input('title','Наименование',required=true) }}{{ text('description','Описание',true) }}
+    {{ select('priority','Приоритет',[('Обычный','Обычный'),('Высокий','Высокий')],'Обычный') }}
+    {{ lookup('publication_id','Публикация',1) }}
+  {% elif section == 'users' %}
+    {{ input('username','Логин',required=true) }}{{ input('name','Имя',required=true) }}
+    {{ lookup('role_id','Роль',1) }}{{ select('active','Доступ',[(1,'Активна'),(0,'Отключена')],1) }}
+    <label for="password">Пароль {% if item_id %}(заполните для замены){% endif %}</label>
+    <input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" {% if not item_id %}required{% endif %}>
+  {% else %}
+    {{ input('value',setting_labels[old.name],required=true) }}
+  {% endif %}
+  {% if section in ('cats','materials') %}
+    {% if files %}<fieldset><legend>Прикреплённые файлы</legend>
+    {% for file in files %}<div class="file-line"><a class="text-link" href="{{ url_for('media', filename=file.filename) }}">{{ file.label }}</a><label class="check"><input type="checkbox" name="remove_file" value="{{ file.link_id }}"> Открепить</label></div>{% endfor %}
+    </fieldset>{% endif %}
+    <label for="attachments">Добавить файлы</label><input id="attachments" type="file" name="attachments" multiple accept=".jpg,.jpeg,.png,.webp{% if section == 'materials' %},.pdf{% endif %}">
+    <p class="small muted">До 4 МБ на файл. Общий размер отправки до 9 МБ.</p>
+    {{ input('file_label','Описание новых файлов') }}
+  {% endif %}
+  <div class="actions"><button type="submit" class="button">Сохранить</button></div>
+</form>
+{% if item_id and section in ('cats','materials','needs') %}
+<details class="delete-box"><summary>Удаление записи</summary><form method="post" action="{{ url_for('staff.delete', section=section, item_id=item_id) }}">{{ csrf() }}<p>Удалённую запись можно вернуть из резервной копии.</p><button class="button button-danger" type="submit">Удалить запись</button></form></details>
+{% endif %}
+{% if section in ('cats','requests') and item_id %}
+<section class="panel entry history"><h2>История статусов</h2><ul>{% for row in history %}<li>{{ row.created_at }} · {{ row.author }} · {{ row.previous or 'Создание' }} → {{ row.status }}</li>{% else %}<li>Изменений пока нет.</li>{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}
+

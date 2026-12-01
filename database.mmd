@@ -1,0 +1,29 @@
+erDiagram
+    roles ||--o{ users : "роль"
+    cat_statuses ||--o{ cats : "текущий статус"
+    publication_statuses ||--o{ cats : "видимость"
+    cats ||--o{ cat_photos : "галерея"
+    files ||--o{ cat_photos : "изображение"
+    cats ||--o{ cat_status_history : "изменения"
+    users ||--o{ cat_status_history : "изменил"
+    cat_statuses o|--o{ cat_status_history : "прежний статус"
+    cat_statuses ||--o{ cat_status_history : "новый статус"
+    cats o|--o{ requests : "кошка для знакомства"
+    request_types ||--o{ requests : "вид обращения"
+    request_statuses ||--o{ requests : "текущий статус"
+    requests ||--o{ request_status_history : "изменения"
+    users ||--o{ request_status_history : "изменил"
+    request_statuses ||--o{ request_status_history : "прежний статус"
+    request_statuses ||--o{ request_status_history : "новый статус"
+    categories o|--o{ categories : "родитель"
+    categories ||--o{ materials : "рубрика"
+    cats o|--o{ materials : "герой истории"
+    publication_statuses ||--o{ materials : "видимость"
+    publication_statuses ||--o{ needs : "видимость"
+    materials ||--o{ material_files : "вложения"
+    files ||--o{ material_files : "файл"
+    settings {
+        int id PK
+        string name
+        string value
+    }

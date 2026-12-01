@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import crumbs with context %}
+{% block title %}Помочь кошкам приюта Муркоша{% endblock %}
+{% block body %}
+<section class="wrap page">
+  {{ crumbs([(page.title,None)]) }}
+  <div class="page-intro"><p class="eyebrow">Поддержка приюта</p><h1>{{ page.title }}</h1><p>{{ page.body }}</p></div>
+  <div class="chips"><a href="#donation">Пожертвования</a><a href="#goods">Помощь товарами</a><a href="#volunteers">Волонтёрство</a><a href="#partnership">Партнёрство</a></div>
+  <div class="grid gap-[15px] min-[586px]:grid-cols-2">
+    <article class="panel support featured" id="donation"><h2>Пожертвования</h2><p>Финансовая поддержка помогает приюту обеспечивать кошек кормом, уходом и ветеринарной помощью.</p><a class="button button-paper" href="{{ settings.donation_url }}">Перейти к пожертвованию</a><p class="small">Оплата проходит на внешней странице. Учебный стенд не принимает платежи.</p></article>
+    <article class="panel support" id="goods"><h2>Помощь товарами</h2><p>Перед покупкой уточните у сотрудников, какие товары и в каком количестве сейчас нужны.</p><a class="button button-outline" href="{{ url_for('inquiry', kind='tovary') }}">Предложить помощь</a><a class="text-link" href="#needs">Список нужд</a></article>
+    <article class="panel support" id="volunteers"><h2>Волонтёрство</h2><p>Можно помочь со съёмкой, текстами, перевозками или уходом в центре. Укажите, что вам подходит.</p><a class="button button-outline" href="{{ url_for('inquiry', kind='volonter') }}">Стать волонтёром</a></article>
+    <article class="panel support" id="partnership"><h2>Партнёрство</h2><p>Компании могут предложить товары, услуги или участие команды в волонтёрском дне.</p><a class="button button-outline" href="{{ url_for('inquiry', kind='vopros') }}">Обсудить сотрудничество</a></article>
+  </div>
+  <div class="section-head results" id="needs"><h2>Актуальные потребности</h2></div>
+  <div class="entries grid gap-[15px] min-[586px]:grid-cols-2">{% for need in needs %}<article class="panel entry"><p class="small muted">Приоритет: {{ need.priority|lower }} · Обновлено {{ need.updated_at[:10] }}</p><h3>{{ need.title }}</h3><p>{{ need.description }}</p></article>{% else %}<p>Список пока не опубликован.</p>{% endfor %}</div>
+  <div class="actions"><a class="text-link" href="/kak-eto-proiskhodit">Условия приёма кошки в центр</a><a class="text-link" href="/otchety">Отчёты приюта</a></div>
+</section>
+{% endblock %}
+

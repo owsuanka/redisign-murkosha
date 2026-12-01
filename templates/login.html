@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import csrf with context %}
+{% block title %}Служебный вход | Муркоша{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block body %}
+<section class="wrap page login">
+  <div class="narrow">
+    <a class="brand" href="/">{% include 'mark.html' %}<span>Муркоша</span></a>
+    <h1>Служебный вход</h1>
+    <p class="muted">Для сотрудников и администраторов приюта.</p>
+    {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" class="panel form-stack">{{ csrf() }}
+      <label for="username">Логин</label><input id="username" name="username" autocomplete="username" required>
+      <label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="actions"><button type="submit" class="button">Войти</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+

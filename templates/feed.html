@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import crumbs with context %}
+{% block title %}{{ category.name }} | Муркоша{% endblock %}
+{% block body %}
+<section class="wrap page">
+  {{ crumbs([(children[0].name, children[0].path), (category.name, None)] if category.parent_id else [(category.name, None)]) }}
+  <div class="page-intro"><p class="eyebrow">{{ 'База знаний' if request.path.startswith(care_path) else 'Жизнь приюта' }}</p><h1>{{ category.name }}</h1></div>
+  <nav class="chips" aria-label="Рубрики">{% for item in children %}<a href="{{ item.path }}" {% if item.id == category.id %}aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}</nav>
+  <div class="entries grid gap-[15px] min-[586px]:grid-cols-2">{% for item in rows %}<article class="panel entry"><p class="small muted">{{ item.category }} · <time datetime="{{ item.published_on }}">{{ item.published_on }}</time></p><h2><a href="{{ item.path }}">{{ item.title }}</a></h2><p>{{ item.body|truncate(190) }}</p></article>{% else %}<div class="panel empty">В этой рубрике пока нет материалов.</div>{% endfor %}</div>
+</section>
+{% endblock %}
+

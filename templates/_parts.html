@@ -1,0 +1,22 @@
+{% macro crumbs(items) %}
+<nav class="crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a>
+{% for label, path in items %}<span aria-hidden="true">/</span>{% if path %}<a href="{{ path }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}{% endfor %}
+</nav>
+{% endmacro %}
+{% macro card(cat) %}
+<article class="cat-card">
+  <a class="cat-photo" href="{{ url_for('cat_detail', cat_id=cat.id) }}" aria-label="Карточка питомца {{ cat.name }}">
+    {% if cat.photo %}<img src="{{ url_for('media', filename=cat.photo) }}" alt="{{ cat.name }}" loading="lazy">
+    {% else %}<span class="no-photo">Фото пока нет</span>{% endif %}
+    <span class="status status-{{ cat.status_id }}">{{ cat.status }}</span>
+  </a>
+  <div class="card-copy">
+    <h3><a href="{{ url_for('cat_detail', cat_id=cat.id) }}">{{ cat.name }}</a></h3>
+    <p>{{ cat.sex or "Пол уточняется" }} <span aria-hidden="true">·</span> {{ cat.birth_date|age }}</p>
+    {% if cat.character %}<p class="card-character">{{ cat.character }}</p>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro messages() %}{% for text in get_flashed_messages() %}<p class="notice" role="status">{{ text }}</p>{% endfor %}{% endmacro %}
+

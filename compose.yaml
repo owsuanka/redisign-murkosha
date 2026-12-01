@@ -1,0 +1,40 @@
+services:
+  web:
+    build:
+      context: .
+      target: proxy
+    ports:
+      - "${MURKOSHA_BIND:-127.0.0.1}:${MURKOSHA_PORT:-8000}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  app:
+    build:
+      context: .
+      target: backend
+    environment:
+      MURKOSHA_DEMO: "${MURKOSHA_DEMO:-1}"
+      MURKOSHA_HTTPS: "${MURKOSHA_HTTPS:-0}"
+      MURKOSHA_SITE_URL: "${MURKOSHA_SITE_URL:-}"
+      MURKOSHA_SECRET: "${MURKOSHA_SECRET:-}"
+    volumes:
+      - data:/srv/murkosha/instance
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  data:
+

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import messages with context %}
+{% block title %}Обращение получено | Муркоша{% endblock %}
+{% block body %}<section class="wrap page"><div class="narrow"><h1>Обращение получено</h1>{{ messages() }}<a class="button button-outline" href="{{ catalog_path }}">К каталогу</a></div></section>{% endblock %}
+

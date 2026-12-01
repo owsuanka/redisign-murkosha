@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import crumbs, card with context %}
+{% block title %}{{ 'Котята' if kittens else 'Кошки из приюта в добрые руки в Москве' }} | Муркоша{% endblock %}
+{% block body %}
+<section class="wrap page">
+  {{ crumbs([('Все питомцы', catalog_path if kittens else None)] + ([('Котята', None)] if kittens else [])) }}
+  <div class="page-intro"><p class="eyebrow">Каталог подопечных</p><h1>{{ 'Котята' if kittens else 'Взять кошку из приюта' }}</h1><p>Найдите питомца по кличке, возрасту и условиям, в которых ему будет комфортно.</p></div>
+  <div class="chips" aria-label="Категории питомцев"><a href="{{ catalog_path }}" {% if not kittens %}aria-current="page"{% endif %}>Все питомцы</a><a href="/kotyata" {% if kittens %}aria-current="page"{% endif %}>Котята</a><a href="{{ adopt }}">Условия пристройства</a></div>
+  {% macro select_filter(key, label, options) %}
+  <label>{{ label }}<select name="{{ key }}"><option value="">Неважно</option>
+  {% for value, text in options %}<option value="{{ value }}" {% if values[key] == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select></label>
+  {% endmacro %}
+  <form class="catalog-filter panel" method="get" action="{{ request.path }}" role="search" aria-label="Поиск питомцев">
+    <div class="filter-grid">
+      <label>Кличка<input type="search" name="q" value="{{ values.q }}" maxlength="80" placeholder="Например, Персик"></label>
+      {{ select_filter('sex', 'Пол', [('Кот','Кот'), ('Кошка','Кошка')]) }}
+      {% if not kittens %}{{ select_filter('age', 'Возраст', [('kitten','До 1 года'), ('adult','От 1 до 7 лет'), ('senior','От 8 лет'), ('unknown','Уточняется')]) }}{% endif %}
+      {{ select_filter('children', 'Совместимость с детьми', [('1','Да'), ('0','Нет')]) }}
+      {{ select_filter('animals', 'Совместимость с животными', [('1','Да'), ('0','Нет')]) }}
+      {{ select_filter('status', 'Статус', [('1','Ищет семью'), ('2','Передача согласована'), ('3','Дома')]) }}
+    </div>
+    <div class="actions"><button class="button" type="submit">Показать питомцев</button><a class="text-link" href="{{ request.path }}">Сбросить фильтры</a></div>
+  </form>
+  <div class="section-head results"><h2>Найдено: {{ total }}</h2></div>
+  {% if cats %}
+  <div class="cat-grid grid grid-cols-2 gap-[10px] min-[586px]:gap-[18px] min-[801px]:grid-cols-4">{% for cat in cats %}{{ card(cat) }}{% endfor %}</div>
+  {% if pages > 1 %}
+  <nav class="pagination" aria-label="Страницы каталога">
+    {% if page > 1 %}<a href="{{ request.path }}?{{ dict(query, page=page-1)|urlencode }}">Предыдущая</a>{% endif %}
+    <span aria-current="page">Страница {{ page }} из {{ pages }}</span>
+    {% if page < pages %}<a href="{{ request.path }}?{{ dict(query, page=page+1)|urlencode }}">Следующая</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<div class="panel empty"><h3>Подходящих питомцев пока нет</h3><p>Попробуйте изменить кличку или снять часть фильтров.</p><a class="button button-outline" href="{{ request.path }}">Сбросить фильтры</a></div>{% endif %}
+</section>
+{% endblock %}
+

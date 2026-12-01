@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Муркоша — центр помощи кошкам в Москве{% endblock %}</title>
+  <meta name="description" content="{% block description %}Кошки и котята приюта «Муркоша». Найдите питомца, узнайте условия пристройства и выберите способ помочь.{% endblock %}">
+  <link rel="canonical" href="{{ canonical }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='site.js') }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">К основному содержимому</a>
+{% block header %}
+<header class="site-header">
+  <div class="topline"><div class="wrap top-inner">
+    <span>Центр помощи кошкам в Москве</span>
+    <div><a href="{{ contacts_path }}">{{ settings.hours }}</a><a href="tel:{{ settings.phone|replace(' ', '')|replace('(', '')|replace(')', '')|replace('-', '') }}">{{ settings.phone }}</a></div>
+  </div></div>
+  <div class="wrap nav-row">
+    <a class="brand" href="/" aria-label="Муркоша, главная">{% include 'mark.html' %}<span>Муркоша</span></a>
+    <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Меню</button>
+    <nav id="primary-nav" aria-label="Основное меню">
+      {% for path, label in nav %}
+        <a href="{{ path }}" {% if request.path == path %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <a href="{{ help_path }}#donation" class="button button-small header-help">Поддержать</a>
+  </div>
+</header>
+{% endblock %}
+<main id="main">{% block body %}{% endblock %}</main>
+{% block footer %}
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div><a class="brand" href="/">{% include 'mark.html' %}<span>Муркоша</span></a><p>Центр помощи кошкам</p></div>
+    <div><strong>Посетителям</strong><a href="{{ catalog_path }}">Все питомцы</a><a href="{{ adopt }}">Условия пристройства</a><a href="/faq">Частые вопросы</a></div>
+    <div><strong>О приюте</strong><a href="/komanda-murkoshi">Команда</a><a href="/otzyvy">Отзывы</a><a href="/otchety">Отчёты</a></div>
+    <div><strong>Связаться</strong><a href="{{ contacts_path }}">{{ settings.address }}</a><span>{{ settings.hours }}</span><a href="mailto:{{ settings.email }}">{{ settings.email }}</a><a href="tel:{{ settings.phone|replace(' ', '')|replace('(', '')|replace(')', '')|replace('-', '') }}">{{ settings.phone }}</a></div>
+  </div>
+  <div class="wrap foot-note">Учебный проект. Карточки, фотографии и обращения на этом стенде демонстрационные.</div>
+</footer>
+{% endblock %}
+</body>
+</html>
+

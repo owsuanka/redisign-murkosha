@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import crumbs with context %}
+{% block title %}{{ cat.name }} | Питомцы Муркоши{% endblock %}
+{% block body %}
+<section class="wrap page">
+  {{ crumbs([('Все питомцы', catalog_path), (cat.name,None)]) }}
+  <div class="detail-grid">
+    <div class="gallery">
+    {% for photo in photos %}<img src="{{ url_for('media', filename=photo.filename) }}" alt="{{ photo.label }}" {% if not loop.first %}loading="lazy"{% endif %}>{% else %}<div class="no-photo">Фото пока нет</div>{% endfor %}
+    </div>
+    <article>
+      <span class="status status-{{ cat.status_id }}">{{ cat.status }}</span>
+      <h1>{{ cat.name }}</h1>
+      <p class="muted">Карточка №{{ cat.id }}</p>
+      {% macro compat(value) %}{{ 'Да' if value == 1 else 'Нет' if value == 0 else 'Уточняется' }}{% endmacro %}
+      <dl class="facts"><div><dt>Возраст</dt><dd>{{ cat.birth_date|age }}</dd></div><div><dt>Пол</dt><dd>{{ cat.sex or 'Уточняется' }}</dd></div><div><dt>С детьми</dt><dd>{{ compat(cat.with_children) }}</dd></div><div><dt>С животными</dt><dd>{{ compat(cat.with_animals) }}</dd></div></dl>
+      <h2>Характер</h2><p>{{ cat.character or 'Сведения уточняются.' }}</p>
+      <h2>Здоровье и уход</h2><p>{{ cat.care or 'Сведения уточняются. Об особенностях ухода можно спросить сотрудника.' }}</p>
+      {% if cat.status_id == 1 %}<div class="actions"><a class="button" href="{{ url_for('inquiry', kind='znakomstvo', cat_id=cat.id) }}">Записаться на знакомство</a><a class="text-link" href="{{ adopt }}">Условия пристройства</a></div>
+      {% else %}<p class="notice">{{ 'Питомец уже в семье.' if cat.status_id == 3 else 'Сотрудники уже согласовали передачу питомца.' }}</p><a class="button button-outline" href="{{ catalog_path }}">Посмотреть других питомцев</a>{% endif %}
+    </article>
+  </div>
+</section>
+{% endblock %}
+
