@@ -33,5 +33,5 @@ docker compose exec app flask --app app create-admin admin
 ## Ссылка на сайт
 `http://94.159.97.122:8888/`
 
-Админ панель
+Админ панель</br>
 `http://94.159.97.122:8888/login`
