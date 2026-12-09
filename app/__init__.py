@@ -109,7 +109,7 @@ def create_app(test_config=None):
     def response_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        if request.path.startswith(("/staff", "/login", "/obrashchenie")):
+        if request.path in ("/login", "/login/", "/staff") or request.path.startswith("/staff/"):
             response.headers["X-Robots-Tag"] = "noindex, nofollow"
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -266,7 +266,7 @@ def create_app(test_config=None):
         source = app.config["SITE_URL"]
         if not app.config["ALLOW_INDEXING"] or not source.startswith("https://"):
             return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
-        return Response(f"User-agent: *\nDisallow: /staff/\n\nSitemap: {source}/sitemap.xml\n",
+        return Response(f"User-agent: *\nAllow: /\n\nSitemap: {source}/sitemap.xml\n",
                         mimetype="text/plain")
 
     @app.get("/sitemap.xml")
