@@ -11,7 +11,7 @@
     <span class="status status-{{ cat.status_id }}">{{ cat.status }}</span>
   </a>
   <div class="card-copy">
-    <h3><a href="{{ url_for('cat_detail', cat_id=cat.id) }}">{{ cat.name }}</a></h3>
+    <p class="card-name"><a href="{{ url_for('cat_detail', cat_id=cat.id) }}">{{ cat.name }}</a></p>
     <p>{{ cat.sex or "Пол уточняется" }} <span aria-hidden="true">·</span> {{ cat.birth_date|age }}</p>
     {% if cat.character %}<p class="card-character">{{ cat.character }}</p>{% endif %}
   </div>

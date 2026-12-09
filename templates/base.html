@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Муркоша — центр помощи кошкам в Москве{% endblock %}</title>
-  <meta name="description" content="{% block description %}Кошки и котята приюта «Муркоша». Найдите питомца, узнайте условия пристройства и выберите способ помочь.{% endblock %}">
+  {% set meta_description %}{% block description %}{% endblock %}{% endset %}
+  {% if meta_description %}<meta name="description" content="{{ meta_description }}">{% endif %}
   <link rel="canonical" href="{{ canonical }}">
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}">

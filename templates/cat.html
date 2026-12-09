@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% from '_parts.html' import crumbs with context %}
 {% block title %}{{ cat.name }} | Питомцы Муркоши{% endblock %}
+{% block description %}{{ cat.name }} — {{ cat.status|lower }}. {{ (cat.character or 'Возраст, особенности ухода и статус питомца в каталоге «Муркоши».')|striptags|truncate(100, false, '…', 0) }}{% endblock %}
 {% block body %}
 <section class="wrap page">
   {{ crumbs([('Все питомцы', catalog_path), (cat.name,None)]) }}

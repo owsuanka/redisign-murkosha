@@ -71,6 +71,7 @@ def create_app(test_config=None):
         DATABASE=Path(app.instance_path) / "murkosha.sqlite",
         UPLOADS=Path(app.instance_path) / "uploads",
         SITE_URL=os.getenv("MURKOSHA_SITE_URL", "").rstrip("/"),
+        ALLOW_INDEXING=os.getenv("MURKOSHA_ALLOW_INDEXING") == "1",
     )
     if test_config:
         app.config.update(test_config)
@@ -263,8 +264,10 @@ def create_app(test_config=None):
     @app.get("/robots.txt")
     def robots():
         source = app.config["SITE_URL"]
-        value = f"User-agent: *\nDisallow: /staff/\nDisallow: /login/\nDisallow: /obrashchenie/\nSitemap: {source}/sitemap.xml\n" if source else "User-agent: *\nDisallow: /\n"
-        return Response(value, mimetype="text/plain")
+        if not app.config["ALLOW_INDEXING"] or not source.startswith("https://"):
+            return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
+        return Response(f"User-agent: *\nDisallow: /staff/\n\nSitemap: {source}/sitemap.xml\n",
+                        mimetype="text/plain")
 
     @app.get("/sitemap.xml")
     def sitemap():

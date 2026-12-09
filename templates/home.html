@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
 {% from '_parts.html' import card with context %}
+{% block description %}Кошки и котята центра помощи «Муркоша» в Москве. Познакомьтесь с подопечными, узнайте, как взять кошку домой или помочь приюту.{% endblock %}
 {% block body %}
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow"><span class="mini-mark" aria-hidden="true">♥</span> Приют для кошек и котят</p>
-      <h1>У каждой кошки<br>может быть <em>дом.</em></h1>
+      <h1>У каждой кошки<br> может быть <em>дом.</em></h1>
       <p class="lead">Познакомьтесь с подопечными «Муркоши», выберите питомца и узнайте, как забрать его в семью.</p>
       <div class="actions"><a class="button" href="{{ catalog_path }}">Выбрать кошку</a><a class="button button-outline" href="{{ adopt }}">Как взять котика</a></div>
     </div>

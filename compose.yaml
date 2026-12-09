@@ -24,6 +24,7 @@ services:
       MURKOSHA_DEMO: "${MURKOSHA_DEMO:-1}"
       MURKOSHA_HTTPS: "${MURKOSHA_HTTPS:-0}"
       MURKOSHA_SITE_URL: "${MURKOSHA_SITE_URL:-}"
+      MURKOSHA_ALLOW_INDEXING: "${MURKOSHA_ALLOW_INDEXING:-0}"
       MURKOSHA_SECRET: "${MURKOSHA_SECRET:-}"
     volumes:
       - data:/srv/murkosha/instance

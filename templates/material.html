@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% from '_parts.html' import crumbs with context %}
 {% block title %}{{ page.title }} | Муркоша{% endblock %}
+{% block description %}{% if page.path == contacts_path %}Контакты приюта «Муркоша»: {{ settings.address }}. {{ settings.hours }}. Телефон {{ settings.phone }}.{% else %}{{ (page.body|striptags or page.title)|truncate(155, false, '…', 0) }}{% endif %}{% endblock %}
 {% block body %}
 <section class="wrap page">
   {% if page.path == adopt %}{{ crumbs([('Все питомцы', catalog_path), (page.title, None)]) }}
