@@ -33,7 +33,7 @@ docker compose exec app flask --app app create-admin admin
 Здесь `admin` — логин. Команда запросит имя и пароль. Вход в панель находится по адресу `/login/` на том же сайте. SQLite, учётные записи и вложения сохраняются в томе Docker при перезапуске.
 
 ## Ссылка на сайт
-`http://94.159.97.122:8888/`
+`https://redisign-murkosha.clienturl.net/`
 
 Админ панель</br>
-`http://94.159.97.122:8888/login`
+`https://redisign-murkosha.clienturl.net/login`
